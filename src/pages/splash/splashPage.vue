@@ -75,13 +75,25 @@ const currentSlide = computed(() => slides[current.value] ?? null)
 const currentLabel = computed(() =>
   currentLang.value === 'kh' ? currentSlide.value?.labelKh ?? '' : currentSlide.value?.labelEn ?? '',
 )
-const now = ref(new Date())
 
+const now = ref(new Date())
 let clockTimer: number | undefined
-let slideTimer: number | undefined
 
 const today = computed(() => formatHospitalDate(now.value, langStore.current))
 const currentTime = computed(() => formatHospitalTime(now.value, langStore.current))
+
+const AUTO_DELAY = 4000
+const SWIPE_THRESHOLD = 40
+
+const autoplayTimer = ref<number | null>(null)
+
+const offsetX = ref(0)
+const isDragging = ref(false)
+const isSwiping = ref(false)
+const hasDragged = ref(false)
+
+const startX = ref(0)
+const currentX = ref(0)
 
 function nextSlide() {
   current.value = (current.value + 1) % slides.length
@@ -93,35 +105,55 @@ function prevSlide() {
 
 function goToSlide(index: number) {
   current.value = index
-  restartSlideTimer()
+  restartAutoplay()
 }
 
-function restartSlideTimer() {
-  if (slideTimer) {
-    window.clearInterval(slideTimer)
+function startAutoplay() {
+  stopAutoplay()
+
+  if (slides.length > 1) {
+    autoplayTimer.value = window.setInterval(() => {
+      nextSlide()
+    }, AUTO_DELAY)
   }
-
-  slideTimer = window.setInterval(() => {
-    nextSlide()
-  }, 4000)
 }
 
-/* swipe / drag */
-const startX = ref(0)
-const currentX = ref(0)
-const offsetX = ref(0)
-const isDragging = ref(false)
-const isSwiping = ref(false)
-const hasSwiped = ref(false)
-const swipeThreshold = 40
+function stopAutoplay() {
+  if (autoplayTimer.value !== null) {
+    window.clearInterval(autoplayTimer.value)
+    autoplayTimer.value = null
+  }
+}
+
+function pauseAutoplay() {
+  stopAutoplay()
+}
+
+function resumeAutoplay() {
+  if (!isDragging.value) {
+    startAutoplay()
+  }
+}
+
+function restartAutoplay() {
+  startAutoplay()
+}
+
+function isInteractiveTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  return !!target.closest('button, a, input, textarea, select, [role="button"]')
+}
 
 function beginDrag(x: number) {
+  if (slides.length <= 1) return
+
   startX.value = x
   currentX.value = x
   offsetX.value = 0
   isDragging.value = true
   isSwiping.value = true
-  hasSwiped.value = false
+  hasDragged.value = false
+  pauseAutoplay()
 }
 
 function moveDrag(x: number) {
@@ -135,27 +167,30 @@ function endDrag() {
 
   const diffX = currentX.value - startX.value
 
-  if (diffX <= -swipeThreshold) {
+  if (diffX <= -SWIPE_THRESHOLD) {
     nextSlide()
-    hasSwiped.value = true
-  } else if (diffX >= swipeThreshold) {
+    hasDragged.value = true
+  } else if (diffX >= SWIPE_THRESHOLD) {
     prevSlide()
-    hasSwiped.value = true
+    hasDragged.value = true
   }
 
   offsetX.value = 0
   isDragging.value = false
   isSwiping.value = false
-  restartSlideTimer()
+  restartAutoplay()
 }
 
 function cancelDrag() {
   offsetX.value = 0
   isDragging.value = false
   isSwiping.value = false
+  resumeAutoplay()
 }
 
 function onTouchStart(event: TouchEvent) {
+  if (isInteractiveTarget(event.target)) return
+
   const touch = event.touches[0]
   if (!touch) return
   beginDrag(touch.clientX)
@@ -176,6 +211,9 @@ function onTouchCancel() {
 }
 
 function onMouseDown(event: MouseEvent) {
+  if (event.button !== 0) return
+  if (isInteractiveTarget(event.target)) return
+
   beginDrag(event.clientX)
 }
 
@@ -194,8 +232,8 @@ function onMouseLeave() {
 }
 
 function goHome() {
-  if (hasSwiped.value) {
-    hasSwiped.value = false
+  if (hasDragged.value) {
+    hasDragged.value = false
     return
   }
 
@@ -207,12 +245,12 @@ function goHome() {
 
 function handlePrevClick() {
   prevSlide()
-  restartSlideTimer()
+  restartAutoplay()
 }
 
 function handleNextClick() {
   nextSlide()
-  restartSlideTimer()
+  restartAutoplay()
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -259,18 +297,33 @@ function getSlideTranslate(index: number) {
   return `translateX(calc(${relative * 100}% + ${dragOffset}px))`
 }
 
+function getSlideZIndex(index: number) {
+  const lastIndex = slides.length - 1
+  const isCurrent = index === current.value
+  const isNext = (current.value === lastIndex && index === 0) || index === current.value + 1
+  const isPrev = (current.value === 0 && index === lastIndex) || index === current.value - 1
+
+  if (isCurrent) return 3
+  if (isDragging.value && (isNext || isPrev)) return 2
+  return 1
+}
+
 onMounted(() => {
   clockTimer = window.setInterval(() => {
     now.value = new Date()
   }, 1000)
 
-  restartSlideTimer()
+  startAutoplay()
+  window.addEventListener('mousemove', onMouseMove)
+  window.addEventListener('mouseup', onMouseUp)
   window.addEventListener('keydown', handleKeydown)
 })
 
 onBeforeUnmount(() => {
   if (clockTimer) window.clearInterval(clockTimer)
-  if (slideTimer) window.clearInterval(slideTimer)
+  stopAutoplay()
+  window.removeEventListener('mousemove', onMouseMove)
+  window.removeEventListener('mouseup', onMouseUp)
   window.removeEventListener('keydown', handleKeydown)
 })
 </script>
@@ -281,31 +334,35 @@ onBeforeUnmount(() => {
     :class="currentLang === 'kh' ? 'font-khmer' : ''"
     @click="goHome"
     @touchstart="onTouchStart"
-    @touchmove="onTouchMove"
+    @touchmove.prevent="onTouchMove"
     @touchend="onTouchEnd"
     @touchcancel="onTouchCancel"
     @mousedown="onMouseDown"
-    @mousemove="onMouseMove"
-    @mouseup="onMouseUp"
     @mouseleave="onMouseLeave"
+    @mouseenter="pauseAutoplay"
+    @mouseleave.capture="resumeAutoplay"
   >
     <div class="absolute inset-0 h-full w-full overflow-hidden">
-      <img
+      <div
         v-for="(slide, index) in slides"
-        :key="index"
-        :src="slide.image"
-        class="absolute inset-0 h-full w-full object-cover"
+        :key="`${slide.route}-${index}`"
+        class="absolute inset-0 h-full w-full"
         :style="{
           transform: getSlideTranslate(index),
           transition: isSwiping ? 'none' : 'transform 450ms ease',
+          zIndex: getSlideZIndex(index),
         }"
-        draggable="false"
-      />
+      >
+        <img
+          :src="slide.image"
+          :alt="currentLang === 'kh' ? slide.labelKh : slide.labelEn"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          draggable="false"
+        />
+      </div>
     </div>
 
     <div class="absolute inset-0 bg-black/35" />
-
-    
 
     <div class="absolute left-1/2 top-6 z-20 -translate-x-1/2">
       <div
