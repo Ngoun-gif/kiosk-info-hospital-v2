@@ -16,10 +16,9 @@ useIdle(30000)
 <template>
   <div
     class="h-screen w-screen overflow-hidden bg-slate-100"
-    :class="langStore.current === 'kh' ? 'font-khmer' : ''"
+    :class="langStore.current === 'kh' ? 'font-khmer' : 'font-en'"
   >
     <div class="mx-auto flex h-full w-full max-w-[1080px] flex-col bg-slate-50">
-      <!-- HEADER -->
       <div
         class="shrink-0 overflow-hidden transition-all duration-500 ease-out"
         :class="isSplashPage ? 'h-0 opacity-0' : 'h-[200px] opacity-100'"
@@ -27,7 +26,6 @@ useIdle(30000)
         <AppHeader />
       </div>
 
-      <!-- CONTENT AREA -->
       <main class="relative min-h-0 flex-1 overflow-hidden bg-slate-50">
         <RouterView v-slot="{ Component, route: currentRoute }">
           <Transition name="page-crossfade">

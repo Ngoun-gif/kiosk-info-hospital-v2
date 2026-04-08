@@ -73,7 +73,9 @@ const slides: SplashSlide[] = [
 const current = ref(0)
 const currentSlide = computed(() => slides[current.value] ?? null)
 const currentLabel = computed(() =>
-  currentLang.value === 'kh' ? currentSlide.value?.labelKh ?? '' : currentSlide.value?.labelEn ?? '',
+  currentLang.value === 'kh'
+    ? (currentSlide.value?.labelKh ?? '')
+    : (currentSlide.value?.labelEn ?? ''),
 )
 
 const now = ref(new Date())
@@ -83,7 +85,9 @@ const today = computed(() => formatHospitalDate(now.value, langStore.current))
 const currentTime = computed(() => formatHospitalTime(now.value, langStore.current))
 
 const AUTO_DELAY = 4000
-const SWIPE_THRESHOLD = 40
+const SWIPE_THRESHOLD = 60
+const TRANSITION_MS = 520
+const TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 const autoplayTimer = ref<number | null>(null)
 
@@ -91,6 +95,7 @@ const offsetX = ref(0)
 const isDragging = ref(false)
 const isSwiping = ref(false)
 const hasDragged = ref(false)
+const isAnimating = ref(false)
 
 const startX = ref(0)
 const currentX = ref(0)
@@ -103,17 +108,15 @@ function prevSlide() {
   current.value = (current.value - 1 + slides.length) % slides.length
 }
 
-function goToSlide(index: number) {
-  current.value = index
-  restartAutoplay()
-}
-
 function startAutoplay() {
   stopAutoplay()
 
   if (slides.length > 1) {
     autoplayTimer.value = window.setInterval(() => {
-      nextSlide()
+      if (isDragging.value || isAnimating.value) return
+      runSlideChange(() => {
+        nextSlide()
+      }, false)
     }, AUTO_DELAY)
   }
 }
@@ -139,13 +142,40 @@ function restartAutoplay() {
   startAutoplay()
 }
 
+function unlockAnimationLater() {
+  window.setTimeout(() => {
+    isAnimating.value = false
+  }, TRANSITION_MS)
+}
+
+function runSlideChange(action: () => void, restart = true) {
+  if (isAnimating.value || slides.length <= 1) return
+
+  isAnimating.value = true
+  action()
+
+  if (restart) {
+    restartAutoplay()
+  }
+
+  unlockAnimationLater()
+}
+
+function goToSlide(index: number) {
+  if (index === current.value) return
+
+  runSlideChange(() => {
+    current.value = index
+  })
+}
+
 function isInteractiveTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
   return !!target.closest('button, a, input, textarea, select, [role="button"]')
 }
 
 function beginDrag(x: number) {
-  if (slides.length <= 1) return
+  if (slides.length <= 1 || isAnimating.value) return
 
   startX.value = x
   currentX.value = x
@@ -168,17 +198,31 @@ function endDrag() {
   const diffX = currentX.value - startX.value
 
   if (diffX <= -SWIPE_THRESHOLD) {
-    nextSlide()
+    isDragging.value = false
+    isSwiping.value = false
+    offsetX.value = 0
     hasDragged.value = true
-  } else if (diffX >= SWIPE_THRESHOLD) {
-    prevSlide()
+    runSlideChange(() => {
+      nextSlide()
+    })
+    return
+  }
+
+  if (diffX >= SWIPE_THRESHOLD) {
+    isDragging.value = false
+    isSwiping.value = false
+    offsetX.value = 0
     hasDragged.value = true
+    runSlideChange(() => {
+      prevSlide()
+    })
+    return
   }
 
   offsetX.value = 0
   isDragging.value = false
   isSwiping.value = false
-  restartAutoplay()
+  resumeAutoplay()
 }
 
 function cancelDrag() {
@@ -225,9 +269,11 @@ function onMouseUp() {
   endDrag()
 }
 
-function onMouseLeave() {
+function handleMouseLeave() {
   if (isDragging.value) {
     endDrag()
+  } else {
+    resumeAutoplay()
   }
 }
 
@@ -244,13 +290,15 @@ function goHome() {
 }
 
 function handlePrevClick() {
-  prevSlide()
-  restartAutoplay()
+  runSlideChange(() => {
+    prevSlide()
+  })
 }
 
 function handleNextClick() {
-  nextSlide()
-  restartAutoplay()
+  runSlideChange(() => {
+    nextSlide()
+  })
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -294,7 +342,7 @@ function getSlideTranslate(index: number) {
     }
   }
 
-  return `translateX(calc(${relative * 100}% + ${dragOffset}px))`
+  return `translate3d(calc(${relative * 100}% + ${dragOffset}px), 0, 0)`
 }
 
 function getSlideZIndex(index: number) {
@@ -338,18 +386,17 @@ onBeforeUnmount(() => {
     @touchend="onTouchEnd"
     @touchcancel="onTouchCancel"
     @mousedown="onMouseDown"
-    @mouseleave="onMouseLeave"
     @mouseenter="pauseAutoplay"
-    @mouseleave.capture="resumeAutoplay"
+    @mouseleave="handleMouseLeave"
   >
     <div class="absolute inset-0 h-full w-full overflow-hidden">
       <div
         v-for="(slide, index) in slides"
         :key="`${slide.route}-${index}`"
-        class="absolute inset-0 h-full w-full"
+        class="absolute inset-0 h-full w-full will-change-transform"
         :style="{
           transform: getSlideTranslate(index),
-          transition: isSwiping ? 'none' : 'transform 450ms ease',
+          transition: isSwiping ? 'none' : `transform ${TRANSITION_MS}ms ${TRANSITION_EASING}`,
           zIndex: getSlideZIndex(index),
         }"
       >
@@ -362,7 +409,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="absolute inset-0 bg-black/35" />
+    <div class="absolute inset-0 bg-black/35 transition-opacity duration-500" />
 
     <div class="absolute left-1/2 top-6 z-20 -translate-x-1/2">
       <div
@@ -393,7 +440,7 @@ onBeforeUnmount(() => {
 
     <button
       type="button"
-      class="absolute left-4 top-1/2 z-20 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+      class="absolute left-4 top-1/2 z-20 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition duration-300 hover:bg-white/20"
       @click.stop="handlePrevClick"
     >
       <ChevronLeft class="h-6 w-6" />
@@ -401,7 +448,7 @@ onBeforeUnmount(() => {
 
     <button
       type="button"
-      class="absolute right-4 top-1/2 z-20 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
+      class="absolute right-4 top-1/2 z-20 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition duration-300 hover:bg-white/20"
       @click.stop="handleNextClick"
     >
       <ChevronRight class="h-6 w-6" />
@@ -409,7 +456,7 @@ onBeforeUnmount(() => {
 
     <div class="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-5">
       <div
-        class="animate-pulse rounded-full border border-white/20 bg-black/25 px-6 py-3 text-center text-white/95 shadow-lg backdrop-blur-md"
+        class="rounded-full border border-white/20 bg-black/25 px-6 py-3 text-center text-white/95 shadow-lg backdrop-blur-md transition-all duration-300"
       >
         <p
           :key="`${current}-${currentLang}`"
@@ -436,7 +483,7 @@ onBeforeUnmount(() => {
       <div class="mt-2 flex flex-wrap justify-center gap-4">
         <button
           type="button"
-          class="rounded-2xl px-7 py-4 text-sm font-semibold text-white transition md:px-8 md:py-4 md:text-base"
+          class="rounded-2xl px-7 py-4 text-sm font-semibold text-white transition duration-300 md:px-8 md:py-4 md:text-base"
           :class="[
             langStore.current === 'kh' ? 'normal-case tracking-normal' : 'tracking-wide',
             langStore.current === 'en'
@@ -450,7 +497,7 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="rounded-2xl px-7 py-4 text-sm font-semibold text-white transition md:px-8 md:py-4 md:text-base"
+          class="rounded-2xl px-7 py-4 text-sm font-semibold text-white transition duration-300 md:px-8 md:py-4 md:text-base"
           :class="[
             langStore.current === 'kh' ? 'normal-case tracking-normal' : 'tracking-wide',
             langStore.current === 'kh'
