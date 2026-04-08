@@ -47,24 +47,16 @@ useIdle(30000)
 
 .page-crossfade-enter-active,
 .page-crossfade-leave-active {
-  transition:
-    opacity 320ms ease,
-    transform 320ms ease;
+  transition: opacity 420ms ease;
 }
 
-.page-crossfade-enter-from {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
+.page-crossfade-enter-from,
 .page-crossfade-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
 }
 
 .page-crossfade-enter-to,
 .page-crossfade-leave-from {
   opacity: 1;
-  transform: translateY(0);
 }
 </style>
