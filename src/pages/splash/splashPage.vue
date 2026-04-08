@@ -6,18 +6,75 @@ import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useI18n } from '@/composables/useI18n'
 import { formatHospitalDate, formatHospitalTime } from '@/utils/khmerDateTime'
 
-import welcome from '@/assets/images/splashes/welcome.png'
-import patient from '@/assets/images/splashes/patient.png'
-import laboratory from '@/assets/images/splashes/laboratory.png'
 import services from '@/assets/images/splashes/services.png'
-import environment from '@/assets/images/splashes/environment.png'
+import appointment from '@/assets/images/splashes/appointment.png'
+import doctors from '@/assets/images/splashes/doctors.png'
+import specialist from '@/assets/images/splashes/specialist.png'
+import emergency from '@/assets/images/splashes/emergency.png'
+import news from '@/assets/images/splashes/news.png'
+import contact from '@/assets/images/splashes/contact.png'
+
+type SplashSlide = {
+  image: string
+  route: string
+  labelEn: string
+  labelKh: string
+}
 
 const router = useRouter()
 const langStore = useLanguageStore()
 const { currentLang, t } = useI18n()
 
-const slides = [welcome, patient, laboratory, services, environment]
+const slides: SplashSlide[] = [
+  {
+    image: appointment,
+    route: '/appointments',
+    labelEn: 'Appointments',
+    labelKh: 'ការណាត់ជួប',
+  },
+  {
+    image: services,
+    route: '/services',
+    labelEn: 'Services',
+    labelKh: 'សេវាកម្ម',
+  },
+  {
+    image: doctors,
+    route: '/doctors',
+    labelEn: 'Doctors',
+    labelKh: 'វេជ្ជបណ្ឌិត',
+  },
+  {
+    image: specialist,
+    route: '/specialties',
+    labelEn: 'Specialties',
+    labelKh: 'ឯកទេស',
+  },
+  {
+    image: emergency,
+    route: '/emergency',
+    labelEn: 'Emergency Room',
+    labelKh: 'បន្ទប់សង្គ្រោះបន្ទាន់',
+  },
+  {
+    image: news,
+    route: '/news',
+    labelEn: 'News',
+    labelKh: 'ព័ត៌មាន',
+  },
+  {
+    image: contact,
+    route: '/contact',
+    labelEn: 'Contact',
+    labelKh: 'ទំនាក់ទំនង',
+  },
+]
+
 const current = ref(0)
+const currentSlide = computed(() => slides[current.value] ?? null)
+const currentLabel = computed(() =>
+  currentLang.value === 'kh' ? currentSlide.value?.labelKh ?? '' : currentSlide.value?.labelEn ?? '',
+)
 const now = ref(new Date())
 
 let clockTimer: number | undefined
@@ -142,7 +199,10 @@ function goHome() {
     return
   }
 
-  router.push('/home')
+  const slide = slides[current.value]
+  if (!slide) return
+
+  router.push(slide.route)
 }
 
 function handlePrevClick() {
@@ -160,44 +220,38 @@ function handleKeydown(event: KeyboardEvent) {
     event.preventDefault()
     goHome()
   }
+
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    handlePrevClick()
+  }
+
+  if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    handleNextClick()
+  }
 }
 
 function getSlideTranslate(index: number) {
   const lastIndex = slides.length - 1
   let relative = index - current.value
 
-  /**
-   * Forward loop:
-   * when current is last slide, place first slide immediately on the right
-   * so last -> first still looks like moving forward
-   */
   if (current.value === lastIndex && index === 0) {
     relative = 1
   }
 
-  /**
-   * Backward loop:
-   * when current is first slide, place last slide immediately on the left
-   * so first -> last still looks like moving backward
-   */
   if (current.value === 0 && index === lastIndex) {
     relative = -1
   }
 
-  /**
-   * While dragging, move the current slide and the immediate target slide together.
-   * This avoids other far slides crossing through the screen.
-   */
   let dragOffset = 0
 
   if (isDragging.value) {
     if (index === current.value) {
       dragOffset = offsetX.value
     } else if (offsetX.value < 0 && relative === 1) {
-      // dragging left -> next slide enters from right
       dragOffset = offsetX.value
     } else if (offsetX.value > 0 && relative === -1) {
-      // dragging right -> previous slide enters from left
       dragOffset = offsetX.value
     }
   }
@@ -235,12 +289,11 @@ onBeforeUnmount(() => {
     @mouseup="onMouseUp"
     @mouseleave="onMouseLeave"
   >
-    <!-- BACKGROUND SLIDER -->
     <div class="absolute inset-0 h-full w-full overflow-hidden">
       <img
-        v-for="(img, index) in slides"
+        v-for="(slide, index) in slides"
         :key="index"
-        :src="img"
+        :src="slide.image"
         class="absolute inset-0 h-full w-full object-cover"
         :style="{
           transform: getSlideTranslate(index),
@@ -250,10 +303,10 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <!-- OVERLAY -->
     <div class="absolute inset-0 bg-black/35" />
 
-    <!-- DATE / TIME -->
+    
+
     <div class="absolute left-1/2 top-6 z-20 -translate-x-1/2">
       <div
         class="min-w-[340px] rounded-[20px] border border-white/25 bg-green-900/85 px-8 py-5 text-center text-white shadow-lg ring-1 ring-white/25 backdrop-blur-md"
@@ -281,7 +334,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- PREVIOUS -->
     <button
       type="button"
       class="absolute left-4 top-1/2 z-20 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
@@ -290,7 +342,6 @@ onBeforeUnmount(() => {
       <ChevronLeft class="h-6 w-6" />
     </button>
 
-    <!-- NEXT -->
     <button
       type="button"
       class="absolute right-4 top-1/2 z-20 inline-flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20"
@@ -299,21 +350,19 @@ onBeforeUnmount(() => {
       <ChevronRight class="h-6 w-6" />
     </button>
 
-    <!-- BOTTOM CONTROLS -->
     <div class="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-5">
-      <!-- CONTINUE HINT -->
       <div
         class="animate-pulse rounded-full border border-white/20 bg-black/25 px-6 py-3 text-center text-white/95 shadow-lg backdrop-blur-md"
       >
         <p
+          :key="`${current}-${currentLang}`"
           class="text-sm font-semibold md:text-base"
           :class="currentLang === 'kh' ? 'leading-relaxed' : 'tracking-wide'"
         >
-          {{ currentLang === 'kh' ? 'ចុចកន្លែងណាក៏បាន ដើម្បីបន្ត' : 'Tap anywhere to continue' }}
+          {{ currentLabel }}
         </p>
       </div>
 
-      <!-- DOTS -->
       <div class="flex items-center gap-3">
         <button
           v-for="(_, index) in slides"
@@ -327,7 +376,6 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <!-- LANGUAGE -->
       <div class="mt-2 flex flex-wrap justify-center gap-4">
         <button
           type="button"
