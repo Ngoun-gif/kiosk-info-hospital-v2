@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+html,
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+body {
+  overscroll-behavior: none;
+}
+.font-khmer {
+  font-family: "Kantumruy Pro", sans-serif;
+}
