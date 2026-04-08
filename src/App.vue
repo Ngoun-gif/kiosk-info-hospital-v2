@@ -43,33 +43,28 @@ useIdle(30000)
 .route-layer {
   position: absolute;
   inset: 0;
-  will-change: opacity, transform, filter;
 }
 
 .page-crossfade-enter-active,
 .page-crossfade-leave-active {
   transition:
-    opacity 420ms ease,
-    transform 420ms ease,
-    filter 420ms ease;
+    opacity 320ms ease,
+    transform 320ms ease;
 }
 
 .page-crossfade-enter-from {
   opacity: 0;
-  transform: scale(1.015);
-  filter: blur(10px);
+  transform: translateY(8px);
 }
 
 .page-crossfade-leave-to {
   opacity: 0;
-  transform: scale(0.985);
-  filter: blur(6px);
+  transform: translateY(-8px);
 }
 
 .page-crossfade-enter-to,
 .page-crossfade-leave-from {
   opacity: 1;
-  transform: scale(1);
-  filter: blur(0);
+  transform: translateY(0);
 }
 </style>
