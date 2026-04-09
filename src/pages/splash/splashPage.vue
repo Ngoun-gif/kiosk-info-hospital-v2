@@ -456,7 +456,7 @@ onBeforeUnmount(() => {
 
     <div class="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-5">
       <div
-        class="rounded-full border border-white/20 bg-black/25 px-6 py-3 text-center text-white/95 shadow-lg backdrop-blur-md transition-all duration-300"
+        class="animate-pulse rounded-full border border-white/20 bg-black/25 px-6 py-3 text-center text-white/95 shadow-lg backdrop-blur-md"
       >
         <p
           :key="`${current}-${currentLang}`"
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
       <div class="mt-2 flex flex-wrap justify-center gap-4">
         <button
           type="button"
-          class="rounded-2xl px-7 py-4 text-sm font-semibold text-white transition duration-300 md:px-8 md:py-4 md:text-base"
+          class="rounded-2xl px-7 py-4 text-sm font-semibold text-white transition md:px-8 md:py-4 md:text-base"
           :class="[
             langStore.current === 'kh' ? 'normal-case tracking-normal' : 'tracking-wide',
             langStore.current === 'en'
