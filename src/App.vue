@@ -10,7 +10,10 @@ const route = useRoute()
 
 const isSplashPage = computed(() => route.name === 'splash')
 
-useIdle(30000)
+useIdle({
+  redirectTimeout: 45000,
+  clearTimeout: 60000,
+})
 </script>
 
 <template>

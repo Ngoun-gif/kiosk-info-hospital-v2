@@ -7,16 +7,15 @@ import {
   Stethoscope,
   UserRound,
   Phone,
-  CalendarDays,
-  Clock3,
   MapPin,
   BadgeCheck,
   FileText,
+  CalendarRange,
 } from 'lucide-vue-next'
 
 import noUserImage from '@/assets/images/doctors/no_user.png'
 import { appointments, type AppointmentStatus } from '@/data/appointment/appointments'
-import { doctors } from '@/data/doctor/doctors'
+import { doctors, type DoctorScheduleDay } from '@/data/doctor/doctors'
 import { specialties } from '@/data/specialty/specialties'
 import { useI18n } from '@/composables/useI18n'
 
@@ -34,6 +33,7 @@ const doctor = computed(() => {
 
   return doctors.find((item) => item.slug === appt.doctorSlug) ?? null
 })
+
 const specialty = computed(() => {
   if (!doctor.value) return null
   return specialties.find((item) => item.slug === doctor.value?.specialtySlug) ?? null
@@ -50,6 +50,18 @@ const relatedAppointments = computed(() => {
     )
     .slice(0, 3)
 })
+
+const weeklySchedule = computed(() => doctor.value?.weeklySchedule ?? [])
+
+const scheduleDays = computed<DoctorScheduleDay[]>(() => [
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+
+])
 
 const isUserActive = ref(false)
 let activityTimer: number | null = null
@@ -102,6 +114,18 @@ function getSpecialtyName(item: { slug: string; name: string }) {
       return 'រម៉ាទូឡូស៊ី'
     case 'urology':
       return 'អ៊ូរ៉ូឡូស៊ី'
+    case 'gastroenterology':
+      return 'ក្រពះ និងពោះវៀន'
+    case 'neurosurgery':
+      return 'វះកាត់ប្រព័ន្ធប្រសាទ'
+    case 'ent':
+      return 'ត្រចៀក ច្រមុះ បំពង់ក'
+    case 'aesthetic-medicine':
+      return 'សម្រស់វេជ្ជសាស្ត្រ'
+    case 'plastic-surgery':
+      return 'វះកាត់កែសម្ផស្ស'
+    case 'endocrinology':
+      return 'អង់ដូគ្រីន'
     default:
       return item.name
   }
@@ -168,6 +192,46 @@ function formatDate(date: string) {
     month: 'long',
     day: 'numeric',
   }).format(parsed)
+}
+
+function getDayLabel(day: DoctorScheduleDay) {
+  if (currentLang.value === 'kh') {
+    switch (day) {
+      case 'mon':
+        return 'ច័ន្ទ'
+      case 'tue':
+        return 'អង្គារ'
+      case 'wed':
+        return 'ពុធ'
+      case 'thu':
+        return 'ព្រហស្បតិ៍'
+      case 'fri':
+        return 'សុក្រ'
+      case 'sat':
+        return 'សៅរ៍'
+
+      default:
+        return day
+    }
+  }
+
+  switch (day) {
+    case 'mon':
+      return 'Mon'
+    case 'tue':
+      return 'Tue'
+    case 'wed':
+      return 'Wed'
+    case 'thu':
+      return 'Thu'
+    case 'fri':
+      return 'Fri'
+    case 'sat':
+      return 'Sat'
+
+    default:
+      return day
+  }
 }
 
 onMounted(() => {
@@ -323,7 +387,7 @@ onUnmounted(() => {
               <div
                 class="flex h-11 w-11 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
               >
-                <BadgeCheck class="h-5 w-5" />
+                <CalendarRange class="h-5 w-5" />
               </div>
 
               <div>
@@ -331,98 +395,61 @@ onUnmounted(() => {
                   class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
                   :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
                 >
-                  {{ currentLang === 'kh' ? 'សង្ខេបព័ត៌មាន' : 'Quick Summary' }}
+                  {{
+                    currentLang === 'kh'
+                      ? 'កាលវិភាគប្រចាំសប្ដាហ៍របស់វេជ្ជបណ្ឌិត'
+                      : 'Doctor Weekly Schedule'
+                  }}
                 </p>
               </div>
             </div>
 
-            <div class="mt-6 grid gap-4 md:grid-cols-2">
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <UserRound class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'អ្នកជំងឺ' : 'Patient' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+            <div class="mt-6 overflow-hidden rounded-[22px] border border-slate-200">
+              <div class="overflow-x-auto">
+                <table class="min-w-full border-collapse">
+                  <thead>
+                  <tr class="bg-slate-100">
+                    <th
+                      class="w-[120px] min-w-[120px] border-b border-r border-slate-200 px-4 py-4 text-left text-sm font-bold text-slate-700"
                     >
-                      {{ getPatientName() }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <Stethoscope class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'វេជ្ជបណ្ឌិត' : 'Doctor' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                      {{ currentLang === 'kh' ? 'ម៉ោង' : 'Time Slot' }}
+                    </th>
+                    <th
+                      v-for="day in scheduleDays"
+                      :key="day"
+                      class="border-b border-r border-slate-200 px-4 py-4 text-center text-sm font-bold text-slate-700 last:border-r-0"
+                      :class="currentLang === 'kh' ? 'font-khmer' : ''"
                     >
-                      {{ doctor ? getDoctorNameBySlug(doctor.slug) : '-' }}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                      {{ getDayLabel(day) }}
+                    </th>
+                  </tr>
+                  </thead>
 
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <CalendarDays class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'កាលបរិច្ឆេទ' : 'Date' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                  <tbody>
+                  <tr v-for="slot in weeklySchedule" :key="slot.time" class="bg-white">
+                    <td
+                      class="border-b border-r border-slate-200 px-4 py-4 text-sm font-semibold text-slate-800"
                     >
-                      {{ formatDate(appointment.date) }}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                      {{ slot.time }}
+                    </td>
 
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <Clock3 class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'ម៉ោង' : 'Time' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                    <td
+                      v-for="day in scheduleDays"
+                      :key="`${slot.time}-${day}`"
+                      class="border-b border-r border-slate-200 px-4 py-4 text-center last:border-r-0"
                     >
-                      {{ appointment.time }}
-                    </p>
-                  </div>
-                </div>
+                      <div class="flex justify-center">
+                          <span
+                            v-if="slot.availability[day]"
+                            class="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"
+                          >
+                            {{ currentLang === 'kh' ? 'មានវេន' : 'Available' }}
+                          </span>
+                      </div>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </article>
@@ -556,6 +583,28 @@ onUnmounted(() => {
                           ? `${appointment.roomKh} · ${appointment.floorKh}`
                           : `${appointment.room} · ${appointment.floor}`
                       }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-[18px] border border-slate-200 p-4">
+                <div class="flex items-start gap-3">
+                  <div
+                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+                  >
+                    <BadgeCheck class="h-4 w-4" />
+                  </div>
+
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                      {{ currentLang === 'kh' ? 'កាលបរិច្ឆេទ' : 'Date' }}
+                    </p>
+                    <p
+                      class="mt-1 text-sm font-semibold text-slate-900"
+                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                    >
+                      {{ formatDate(appointment.date) }} · {{ appointment.time }}
                     </p>
                   </div>
                 </div>

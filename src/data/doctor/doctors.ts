@@ -1,3 +1,17 @@
+export type DoctorScheduleDay =
+  | 'mon'
+  | 'tue'
+  | 'wed'
+  | 'thu'
+  | 'fri'
+  | 'sat'
+  | 'sun'
+
+export type DoctorScheduleSlot = {
+  time: string
+  availability: Record<DoctorScheduleDay, boolean>
+}
+
 export type DoctorItem = {
   id: number
   slug: string
@@ -6,17 +20,176 @@ export type DoctorItem = {
   experience: number
   languages: string[]
   image: string
+  telephone: string
+  weeklySchedule: DoctorScheduleSlot[]
 }
+
+const OFFICE_TELEPHONE = '+855 23 888 888'
+
+const scheduleA: DoctorScheduleSlot[] = [
+  {
+    time: '08:00 AM - 11:00 AM',
+    availability: {
+      mon: true,
+      tue: true,
+      wed: false,
+      thu: true,
+      fri: true,
+      sat: false,
+      sun: true,
+    },
+  },
+  {
+    time: '11:00 AM - 01:00 PM',
+    availability: {
+      mon: true,
+      tue: false,
+      wed: false,
+      thu: true,
+      fri: true,
+      sat: true,
+      sun: false,
+    },
+  },
+  {
+    time: '01:00 PM - 04:00 PM',
+    availability: {
+      mon: false,
+      tue: true,
+      wed: true,
+      thu: false,
+      fri: true,
+      sat: false,
+      sun: false,
+    },
+  },
+  {
+    time: '04:00 PM - 06:00 PM',
+    availability: {
+      mon: true,
+      tue: true,
+      wed: false,
+      thu: true,
+      fri: false,
+      sat: false,
+      sun: false,
+    },
+  },
+]
+
+const scheduleB: DoctorScheduleSlot[] = [
+  {
+    time: '08:00 AM - 11:00 AM',
+    availability: {
+      mon: false,
+      tue: true,
+      wed: true,
+      thu: false,
+      fri: true,
+      sat: true,
+      sun: false,
+    },
+  },
+  {
+    time: '11:00 AM - 01:00 PM',
+    availability: {
+      mon: false,
+      tue: true,
+      wed: false,
+      thu: true,
+      fri: true,
+      sat: false,
+      sun: true,
+    },
+  },
+  {
+    time: '01:00 PM - 04:00 PM',
+    availability: {
+      mon: true,
+      tue: false,
+      wed: true,
+      thu: true,
+      fri: false,
+      sat: true,
+      sun: false,
+    },
+  },
+  {
+    time: '04:00 PM - 06:00 PM',
+    availability: {
+      mon: false,
+      tue: true,
+      wed: true,
+      thu: false,
+      fri: true,
+      sat: false,
+      sun: false,
+    },
+  },
+]
+
+const scheduleC: DoctorScheduleSlot[] = [
+  {
+    time: '08:00 AM - 11:00 AM',
+    availability: {
+      mon: true,
+      tue: false,
+      wed: true,
+      thu: true,
+      fri: false,
+      sat: true,
+      sun: false,
+    },
+  },
+  {
+    time: '11:00 AM - 01:00 PM',
+    availability: {
+      mon: true,
+      tue: true,
+      wed: false,
+      thu: false,
+      fri: true,
+      sat: false,
+      sun: false,
+    },
+  },
+  {
+    time: '01:00 PM - 04:00 PM',
+    availability: {
+      mon: false,
+      tue: true,
+      wed: true,
+      thu: true,
+      fri: true,
+      sat: false,
+      sun: true,
+    },
+  },
+  {
+    time: '04:00 PM - 06:00 PM',
+    availability: {
+      mon: true,
+      tue: false,
+      wed: false,
+      thu: true,
+      fri: true,
+      sat: true,
+      sun: false,
+    },
+  },
+]
 
 export const doctors: DoctorItem[] = [
   {
     id: 1,
     slug: 'sok-dara',
     gender: 'male',
-    specialtySlug: 'colorectal-general-surgery',
+    specialtySlug: 'general-surgery',
     experience: 15,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-1.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 2,
@@ -24,8 +197,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'hand-surgery',
     experience: 14,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-2.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 3,
@@ -33,8 +208,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'cardiovascular',
     experience: 20,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-21.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 4,
@@ -42,8 +219,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'rheumatology',
     experience: 18,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-3.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 5,
@@ -51,8 +230,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'gastroenterology',
     experience: 18,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-4.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 6,
@@ -62,6 +243,8 @@ export const doctors: DoctorItem[] = [
     experience: 12,
     languages: ['English', 'Chinese'],
     image: '/src/assets/images/doctors/doctor-22.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 7,
@@ -69,8 +252,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'colorectal-general-surgery',
     experience: 16,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-5.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 8,
@@ -78,8 +263,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'neurosurgery',
     experience: 20,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-6.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 9,
@@ -87,8 +274,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'cardiovascular',
     experience: 20,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-23.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 10,
@@ -98,6 +287,8 @@ export const doctors: DoctorItem[] = [
     experience: 18,
     languages: ['English', 'Chinese'],
     image: '/src/assets/images/doctors/doctor-7.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 11,
@@ -105,8 +296,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'orthopaedic-surgery',
     experience: 18,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-24.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 12,
@@ -114,8 +307,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'orthopaedic-surgery',
     experience: 12,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-8.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 13,
@@ -123,8 +318,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'respiratory',
     experience: 18,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-25.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 14,
@@ -132,8 +329,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'cardiovascular',
     experience: 18,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-9.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 15,
@@ -141,8 +340,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'cardiovascular',
     experience: 15,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-26.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 16,
@@ -150,8 +351,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'ent',
     experience: 14,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-10.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 17,
@@ -159,8 +362,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'aesthetic-medicine',
     experience: 15,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-27.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 18,
@@ -168,8 +373,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'urology',
     experience: 18,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-11.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 19,
@@ -177,8 +384,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'colorectal-general-surgery',
     experience: 25,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-28.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 20,
@@ -186,8 +395,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'oncology',
     experience: 20,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-12.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 21,
@@ -195,8 +406,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'plastic-surgery',
     experience: 15,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-29.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 22,
@@ -204,8 +417,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'neurosurgery',
     experience: 15,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-13.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 23,
@@ -213,8 +428,10 @@ export const doctors: DoctorItem[] = [
     gender: 'female',
     specialtySlug: 'aesthetic-medicine',
     experience: 12,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-30.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 24,
@@ -222,8 +439,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'urology',
     experience: 14,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-14.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 25,
@@ -233,6 +452,8 @@ export const doctors: DoctorItem[] = [
     experience: 12,
     languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-15.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 26,
@@ -240,8 +461,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'endocrinology',
     experience: 14,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-16.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 27,
@@ -249,8 +472,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'orthopaedic-surgery',
     experience: 12,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-17.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
   {
     id: 28,
@@ -258,8 +483,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'rheumatology',
     experience: 15,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-18.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleA,
   },
   {
     id: 29,
@@ -267,8 +494,10 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'colorectal-general-surgery',
     experience: 15,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-19.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleB,
   },
   {
     id: 30,
@@ -276,7 +505,9 @@ export const doctors: DoctorItem[] = [
     gender: 'male',
     specialtySlug: 'gastroenterology',
     experience: 18,
-    languages: ['English'],
+    languages: ['Khmer', 'English'],
     image: '/src/assets/images/doctors/doctor-20.png',
+    telephone: OFFICE_TELEPHONE,
+    weeklySchedule: scheduleC,
   },
 ]

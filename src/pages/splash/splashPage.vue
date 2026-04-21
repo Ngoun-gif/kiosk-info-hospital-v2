@@ -4,10 +4,11 @@ import { useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useI18n } from '@/composables/useI18n'
+import { useKioskSession } from '@/composables/useKioskSession'
 import { formatHospitalDate, formatHospitalTime } from '@/utils/khmerDateTime'
 
 import services from '@/assets/images/splashes/services.png'
-import appointment from '@/assets/images/splashes/appointment.png'
+
 import doctors from '@/assets/images/splashes/doctors.png'
 import specialist from '@/assets/images/splashes/specialist.png'
 import emergency from '@/assets/images/splashes/emergency.png'
@@ -23,15 +24,11 @@ type SplashSlide = {
 
 const router = useRouter()
 const langStore = useLanguageStore()
+const kioskSession = useKioskSession()
 const { currentLang, t } = useI18n()
 
 const slides: SplashSlide[] = [
-  {
-    image: appointment,
-    route: '/appointments',
-    labelEn: 'Appointments',
-    labelKh: 'ការណាត់ជួប',
-  },
+
   {
     image: services,
     route: '/services',
@@ -77,6 +74,8 @@ const currentLabel = computed(() =>
     ? (currentSlide.value?.labelKh ?? '')
     : (currentSlide.value?.labelEn ?? ''),
 )
+
+const canResume = computed(() => kioskSession.hasResumeRoute())
 
 const now = ref(new Date())
 let clockTimer: number | undefined
@@ -283,6 +282,13 @@ function goHome() {
     return
   }
 
+  const resumeRoute = kioskSession.consumeResumeRoute()
+
+  if (resumeRoute) {
+    router.push(resumeRoute)
+    return
+  }
+
   const slide = slides[current.value]
   if (!slide) return
 
@@ -357,6 +363,8 @@ function getSlideZIndex(index: number) {
 }
 
 onMounted(() => {
+  kioskSession.clearExpiredResume()
+
   clockTimer = window.setInterval(() => {
     now.value = new Date()
   }, 1000)
@@ -455,6 +463,22 @@ onBeforeUnmount(() => {
     </button>
 
     <div class="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-5">
+      <div
+        v-if="canResume"
+        class="rounded-full border border-white/20 bg-black/25 px-6 py-3 text-center text-white/95 shadow-lg backdrop-blur-md"
+      >
+        <p
+          class="text-sm font-semibold md:text-base"
+          :class="currentLang === 'kh' ? 'leading-relaxed' : 'tracking-wide'"
+        >
+          {{
+            currentLang === 'kh'
+              ? 'ចុចដើម្បីបន្តពីទំព័រមុន'
+              : 'Touch to continue where you left off'
+          }}
+        </p>
+      </div>
+
       <div
         class="animate-pulse rounded-full border border-white/20 bg-black/25 px-6 py-3 text-center text-white/95 shadow-lg backdrop-blur-md"
       >

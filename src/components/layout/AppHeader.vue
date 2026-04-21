@@ -1,15 +1,11 @@
 <template>
   <header
-    class="relative overflow-hidden rounded-[5px] bg-gradient-to-r from-[#5a382d] via-[#674337] to-[#5a382d] p-6 text-white shadow-lg ring-1 ring-white/10"
+    class="relative overflow-hidden rounded-[5px] bg-[#674337] p-6 text-white shadow-lg ring-1 ring-white/10"
     :class="currentLang === 'kh' ? 'font-khmer' : ''"
     :style="currentLang === 'kh' ? { fontFamily: '\'Kantumruy Pro\', sans-serif' } : {}"
   >
     <!-- background pattern -->
-    <div class="absolute inset-0 opacity-10">
-      <div class="grid h-full grid-cols-6">
-        <div v-for="i in 48" :key="i" class="border border-white/20" />
-      </div>
-    </div>
+
 
     <!-- overlays -->
     <div class="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/20" />

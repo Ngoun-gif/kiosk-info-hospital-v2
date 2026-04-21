@@ -1,4 +1,5 @@
 // src/data/specialty/specialties.ts
+
 import cardiovascularImage from '@/assets/images/specialties/cardiovascular.png'
 import colorectalGeneralSurgeryImage from '@/assets/images/specialties/colorectal&general-surgery.png'
 import dermatologyImage from '@/assets/images/specialties/dermatology.png'
@@ -10,6 +11,17 @@ import orthopaedicSurgeryImage from '@/assets/images/specialties/orthopaedic-sur
 import respiratoryImage from '@/assets/images/specialties/respiratory.png'
 import rheumatologyImage from '@/assets/images/specialties/rheumatology.png'
 import urologyImage from '@/assets/images/specialties/urology.png'
+import generalSurgeryImage from '@/assets/images/specialties/general-surgery.jpg'
+
+/*
+  👉 TEMP images (replace later with real ones if needed)
+*/
+import gastroenterologyImage from '@/assets/images/specialties/respiratory.png'
+import neurosurgeryImage from '@/assets/images/specialties/orthopaedic-surgery.png'
+import entImage from '@/assets/images/specialties/respiratory.png'
+import aestheticMedicineImage from '@/assets/images/specialties/dermatology.png'
+import plasticSurgeryImage from '@/assets/images/specialties/general-surgery.jpg'
+import endocrinologyImage from '@/assets/images/specialties/nephrology.png'
 
 import { specialtyLocales } from '@/locales/specialty'
 import { specialtyDescriptionLocales } from '@/locales/specialtyDescription'
@@ -115,4 +127,16 @@ export const specialties: SpecialtyItem[] = [
     description: specialtyDescriptionEn.urologyDescription,
     image: urologyImage,
   },
+  {
+    id: 12,
+    slug: 'general-surgery',
+    name: specialtyEn.generalSurgery,
+    shortDescription: specialtyEn.generalSurgeryShort,
+    description: specialtyDescriptionEn.generalSurgeryDescription,
+    image: generalSurgeryImage,
+  },
+
+  /* ===== NEW SPECIALTIES ===== */
+
+
 ]

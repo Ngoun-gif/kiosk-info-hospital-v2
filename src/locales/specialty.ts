@@ -1,4 +1,3 @@
-// src/locales/specialty.ts
 export const specialtyLocales = {
   en: {
     specialtiesPageLabel: 'Medical Specialties',
@@ -57,6 +56,33 @@ export const specialtyLocales = {
     urology: 'Urology',
     urologyShort:
       'Comprehensive care for kidney, bladder, prostate, and men’s health conditions.',
+
+    generalSurgery: 'General Surgery',
+    generalSurgeryShort: 'General surgical procedures and care.',
+
+    gastroenterology: 'Gastroenterology',
+    gastroenterologyShort:
+      'Specialized care for stomach, liver, intestines, and digestive system disorders.',
+
+    neurosurgery: 'Neurosurgery',
+    neurosurgeryShort:
+      'Advanced surgical care for brain, spine, nerve, and neurological conditions.',
+
+    ent: 'ENT',
+    entShort:
+      'Specialized care for ear, nose, throat, sinus, and related head and neck conditions.',
+
+    aestheticMedicine: 'Aesthetic Medicine',
+    aestheticMedicineShort:
+      'Medical aesthetic care for skin rejuvenation, facial balance, and non-surgical treatments.',
+
+    plasticSurgery: 'Plastic Surgery',
+    plasticSurgeryShort:
+      'Reconstructive and cosmetic surgical care with focus on function and appearance.',
+
+    endocrinology: 'Endocrinology',
+    endocrinologyShort:
+      'Expert care for hormone-related disorders including diabetes and thyroid conditions.',
   },
 
   kh: {
@@ -116,5 +142,32 @@ export const specialtyLocales = {
     urology: 'ប្រព័ន្ធទឹកនោម',
     urologyShort:
       'ការថែទាំយ៉ាងទូលំទូលាយសម្រាប់តម្រងនោម ប្លោកនោម ក្រពេញប្រូស្តាត និងសុខភាពបុរស។',
+
+    generalSurgery: 'វះកាត់ទូទៅ',
+    generalSurgeryShort: 'ការវះកាត់សម្រាប់ជំងឺទូទៅ។',
+
+    gastroenterology: 'ក្រពះ និងពោះវៀន',
+    gastroenterologyShort:
+      'ការថែទាំជំនាញសម្រាប់ជំងឺក្រពះ ពោះវៀន ថ្លើម និងប្រព័ន្ធរំលាយអាហារ។',
+
+    neurosurgery: 'វះកាត់ប្រព័ន្ធប្រសាទ',
+    neurosurgeryShort:
+      'ការវះកាត់ជំនាញសម្រាប់ខួរក្បាល ឆ្អឹងខ្នង សរសៃប្រសាទ និងជំងឺប្រព័ន្ធប្រសាទ។',
+
+    ent: 'ត្រចៀក ច្រមុះ បំពង់ក',
+    entShort:
+      'ការថែទាំជំនាញសម្រាប់ត្រចៀក ច្រមុះ បំពង់ក ប្រហោងឆ្អឹងមុខ និងបញ្ហាក្បាលក។',
+
+    aestheticMedicine: 'សម្រស់វេជ្ជសាស្ត្រ',
+    aestheticMedicineShort:
+      'ការថែទាំសម្រស់ដោយវេជ្ជសាស្ត្រ សម្រាប់ស្បែក មុខ និងការព្យាបាលដោយមិនចាំបាច់វះកាត់។',
+
+    plasticSurgery: 'វះកាត់កែសម្ផស្ស',
+    plasticSurgeryShort:
+      'ការវះកាត់ស្ថាបនា និងកែសម្ផស្ស ដោយផ្តោតលើមុខងារ និងរូបរាង។',
+
+    endocrinology: 'អង់ដូគ្រីន',
+    endocrinologyShort:
+      'ការថែទាំជំនាញសម្រាប់ជំងឺអ័រម៉ូន រួមមានទឹកនោមផ្អែម និងជំងឺក្រពេញទីរ៉ូអ៊ីត។',
   },
 } as const

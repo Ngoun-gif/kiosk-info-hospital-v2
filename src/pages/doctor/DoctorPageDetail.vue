@@ -10,6 +10,7 @@ import {
   MapPin,
   Clock3,
   BadgeCheck,
+  Phone,
 } from 'lucide-vue-next'
 
 import { doctors } from '@/data/doctor/doctors'
@@ -34,7 +35,7 @@ type DoctorLocaleItem = {
 }
 
 const doctor = computed(() =>
-  doctors.find((item) => item.slug === String(route.params.slug))
+  doctors.find((item) => item.slug === String(route.params.slug)),
 )
 
 const localeDoctor = computed<DoctorLocaleItem | null>(() => {
@@ -49,17 +50,9 @@ const specialty = computed(() => {
   return specialties.find((item) => item.slug === doctor.value?.specialtySlug) ?? null
 })
 
-const relatedDoctors = computed(() => {
-  if (!doctor.value) return []
+const weeklySchedule = computed(() => doctor.value?.weeklySchedule ?? [])
 
-  return doctors
-    .filter(
-      (item) =>
-        item.slug !== doctor.value?.slug &&
-        item.specialtySlug === doctor.value?.specialtySlug
-    )
-    .slice(0, 3)
-})
+const scheduleDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
 const isUserActive = ref(false)
 let activityTimer: number | null = null
@@ -74,23 +67,6 @@ function triggerActivity() {
   activityTimer = window.setTimeout(() => {
     isUserActive.value = false
   }, 1500)
-}
-
-function getDoctorLocale(
-  slug: string,
-  lang: LangKey = currentLang.value === 'kh' ? 'kh' : 'en'
-) {
-  return doctorLocales[lang][slug as keyof typeof doctorLocales[typeof lang]]
-}
-
-function getDoctorNameBySlug(slug: string) {
-  const item = getDoctorLocale(slug)
-  return item?.name ?? slug
-}
-
-function getDoctorPositionBySlug(slug: string) {
-  const item = getDoctorLocale(slug)
-  return item?.position ?? ''
 }
 
 function getSpecialtyName(item: { slug: string; name: string }) {
@@ -149,6 +125,48 @@ function getLanguageLabel(language: string) {
   }
 }
 
+function getDayLabel(day: string) {
+  if (currentLang.value === 'kh') {
+    switch (day) {
+      case 'mon':
+        return 'ច័ន្ទ'
+      case 'tue':
+        return 'អង្គារ'
+      case 'wed':
+        return 'ពុធ'
+      case 'thu':
+        return 'ព្រហស្បតិ៍'
+      case 'fri':
+        return 'សុក្រ'
+      case 'sat':
+        return 'សៅរ៍'
+      case 'sun':
+        return 'អាទិត្យ'
+      default:
+        return day
+    }
+  }
+
+  switch (day) {
+    case 'mon':
+      return 'Mon'
+    case 'tue':
+      return 'Tue'
+    case 'wed':
+      return 'Wed'
+    case 'thu':
+      return 'Thu'
+    case 'fri':
+      return 'Fri'
+    case 'sat':
+      return 'Sat'
+    case 'sun':
+      return 'Sun'
+    default:
+      return day
+  }
+}
+
 onMounted(() => {
   const events = ['touchstart', 'click', 'mousemove', 'keydown', 'scroll']
 
@@ -190,295 +208,312 @@ onUnmounted(() => {
       </section>
     </div>
 
-    <div class="mt-4 min-h-0 flex-1 space-y-8 overflow-y-auto pb-2">
-      <section
-        class="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#5a382d] via-[#674337] to-[#5a382d] p-6 text-white shadow-lg ring-1 ring-white/10"
-      >
-        <div class="absolute inset-0 opacity-10">
-          <div class="grid h-full grid-cols-6">
-            <div v-for="i in 48" :key="i" class="border border-white/20" />
-          </div>
-        </div>
+    <div class="mt-4 min-h-0 flex-1 overflow-y-auto pb-2">
+      <div class="space-y-8">
+        <section
+          class="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#5a382d] via-[#674337] to-[#5a382d] p-6 text-white shadow-lg ring-1 ring-white/10"
+        >
 
-        <div class="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/20" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/5" />
 
-        <div class="absolute -right-16 top-10 h-36 w-36 rounded-full bg-white/10 blur-3xl" />
-        <div class="absolute -left-10 bottom-10 h-28 w-28 rounded-full bg-[#8b5e4c]/20 blur-3xl" />
+          <div class="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/20" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/5" />
 
-        <div class="relative z-10 grid gap-0 lg:grid-cols-2">
-          <div class="flex flex-col justify-center p-8 md:p-10">
-            <div
-              class="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white/90 ring-1 ring-white/20"
-            >
-              <Stethoscope class="h-4 w-4" />
-              {{ specialty ? getSpecialtyName(specialty) : t('doctors') }}
-            </div>
+          <div class="absolute -right-16 top-10 h-36 w-36 rounded-full bg-white/10 blur-3xl" />
+          <div class="absolute -left-10 bottom-10 h-28 w-28 rounded-full bg-[#8b5e4c]/20 blur-3xl" />
 
-            <h1
-              class="mt-5 text-3xl font-bold leading-tight md:text-5xl"
-              :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-            >
-              {{ localeDoctor.name }}
-            </h1>
+          <div class="relative z-10 grid gap-0 lg:grid-cols-2">
+            <div class="flex flex-col justify-center p-8 md:p-10">
 
-            <p
-              class="mt-3 text-lg font-semibold text-white/90 md:text-xl"
-              :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-            >
-              {{ localeDoctor.position }}
-            </p>
 
-            <p
-              class="mt-4 max-w-2xl text-sm leading-7 text-white/80 md:text-base"
-              :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-            >
-              {{ localeDoctor.shortBio }}
-            </p>
-          </div>
-
-          <div class="relative min-h-[280px] overflow-hidden rounded-[20px] lg:min-h-full">
-            <img
-              :src="doctor.image"
-              :alt="localeDoctor.name"
-              class="h-full w-full object-cover"
-            />
-            <div class="absolute inset-0 bg-black/20" />
-          </div>
-        </div>
-      </section>
-
-      <section class="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
-        <div class="space-y-8">
-          <article class="rounded-[28px] bg-white p-8 shadow-md ring-1 ring-slate-200">
-            <p
-              class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
-              :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
-            >
-              {{ currentLang === 'kh' ? 'ប្រវត្តិរូបវេជ្ជបណ្ឌិត' : 'Doctor Profile' }}
-            </p>
-
-            <h2
-              class="mt-2 text-2xl font-bold text-slate-900"
-              :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-            >
-              {{ localeDoctor.qualification }}
-            </h2>
-
-            <p
-              class="mt-4 text-sm leading-7 text-slate-600 whitespace-pre-line md:text-base"
-              :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-              style="text-align: justify"
-            >
-              {{ localeDoctor.description }}
-            </p>
-          </article>
-
-          <article class="rounded-[28px] bg-white p-8 shadow-md ring-1 ring-slate-200">
-            <div class="flex items-center gap-3">
-              <div
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-              >
-                <BadgeCheck class="h-5 w-5" />
-              </div>
-
-              <div>
-                <p
-                  class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
-                  :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
-                >
-                  {{ currentLang === 'kh' ? 'ជំនាញ' : 'Skills & Expertise' }}
-                </p>
-              </div>
-            </div>
-
-            <div class="mt-6 flex flex-wrap gap-3">
-              <span
-                v-for="skill in localeDoctor.skills"
-                :key="skill"
-                class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-200"
+              <h1
+                class="mt-5 text-3xl font-bold leading-tight md:text-5xl"
                 :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
               >
-                {{ skill }}
-              </span>
+                {{ localeDoctor.name }}
+              </h1>
+
+              <div
+                class="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white/90 ring-1 ring-white/20"
+              >
+                <Stethoscope class="h-4 w-4" />
+                {{ specialty ? getSpecialtyName(specialty) : t('doctors') }}
+              </div>
+
+              <p
+                class="mt-4 max-w-2xl text-sm leading-7 text-white/80 md:text-base"
+                :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+              >
+                {{ localeDoctor.shortBio }}
+              </p>
             </div>
-          </article>
-        </div>
 
-        <aside class="space-y-6">
-          <section class="rounded-[28px] bg-white p-6 shadow-md ring-1 ring-slate-200">
-            <p
-              class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
-              :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
-            >
-              {{ currentLang === 'kh' ? 'ព័ត៌មានវេជ្ជបណ្ឌិត' : 'Doctor Information' }}
-            </p>
+            <div class="relative min-h-[280px] overflow-hidden rounded-[20px] lg:min-h-full">
+              <img :src="doctor.image" :alt="localeDoctor.name" class="h-full w-full object-cover" />
+              <div class="absolute inset-0 bg-black/20" />
+            </div>
+          </div>
+        </section>
 
-            <div class="mt-5 space-y-4">
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+        <section class="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
+          <div class="space-y-8">
+            <article class="rounded-[28px] bg-white p-8 shadow-md ring-1 ring-slate-200">
+              <p
+                class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
+                :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
+              >
+                {{ currentLang === 'kh' ? 'ប្រវត្តិរូបវេជ្ជបណ្ឌិត' : 'Doctor Profile' }}
+              </p>
+
+              <h2
+                class="mt-2 text-2xl font-bold text-slate-900"
+                :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+              >
+                {{ localeDoctor.qualification }}
+              </h2>
+
+              <p
+                class="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600 md:text-base"
+                :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                style="text-align: justify"
+              >
+                {{ localeDoctor.description }}
+              </p>
+            </article>
+
+            <article class="rounded-[28px] bg-white p-8 shadow-md ring-1 ring-slate-200">
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex h-11 w-11 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+                >
+                  <BadgeCheck class="h-5 w-5" />
+                </div>
+
+                <div>
+                  <p
+                    class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
+                    :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
                   >
-                    <Stethoscope class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'ឯកទេស' : 'Specialty' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-                    >
-                      {{ specialty ? getSpecialtyName(specialty) : '-' }}
-                    </p>
-                  </div>
+                    {{ currentLang === 'kh' ? 'ជំនាញ' : 'Skills & Expertise' }}
+                  </p>
                 </div>
               </div>
 
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <BriefcaseMedical class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'បទពិសោធន៍' : 'Experience' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-                    >
-                      {{
-                        currentLang === 'kh'
-                          ? `${doctor.experience} ឆ្នាំ`
-                          : `${doctor.experience} Years`
-                      }}
-                    </p>
-                  </div>
-                </div>
+              <div class="mt-6 flex flex-wrap gap-3">
+                <span
+                  v-for="skill in localeDoctor.skills"
+                  :key="skill"
+                  class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-200"
+                  :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                >
+                  {{ skill }}
+                </span>
               </div>
+            </article>
+          </div>
 
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <Languages class="h-4 w-4" />
-                  </div>
+          <aside class="space-y-6">
+            <section class="rounded-[28px] bg-white p-6 shadow-md ring-1 ring-slate-200">
+              <p
+                class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
+                :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
+              >
+                {{ currentLang === 'kh' ? 'ព័ត៌មានវេជ្ជបណ្ឌិត' : 'Doctor Information' }}
+              </p>
 
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'ភាសា' : 'Languages' }}
-                    </p>
+              <div class="mt-5 space-y-4">
+                <div class="rounded-[18px] border border-slate-200 p-4">
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+                    >
+                      <Stethoscope class="h-4 w-4" />
+                    </div>
 
-                    <div class="mt-2 flex flex-wrap gap-2">
-                      <span
-                        v-for="language in doctor.languages"
-                        :key="language"
-                        class="inline-flex rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200"
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                        {{ currentLang === 'kh' ? 'ឯកទេស' : 'Specialty' }}
+                      </p>
+                      <p
+                        class="mt-1 text-sm font-semibold text-slate-900"
+                        :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
                       >
-                        {{ getLanguageLabel(language) }}
-                      </span>
+                        {{ specialty ? getSpecialtyName(specialty) : '-' }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-[18px] border border-slate-200 p-4">
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+                    >
+                      <BriefcaseMedical class="h-4 w-4" />
+                    </div>
+
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                        {{ currentLang === 'kh' ? 'បទពិសោធន៍' : 'Experience' }}
+                      </p>
+                      <p
+                        class="mt-1 text-sm font-semibold text-slate-900"
+                        :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                      >
+                        {{
+                          currentLang === 'kh'
+                            ? `${doctor.experience} ឆ្នាំ`
+                            : `${doctor.experience} Years`
+                        }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-[18px] border border-slate-200 p-4">
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+                    >
+                      <Languages class="h-4 w-4" />
+                    </div>
+
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                        {{ currentLang === 'kh' ? 'ភាសា' : 'Languages' }}
+                      </p>
+
+                      <div class="mt-2 flex flex-wrap gap-2">
+                        <span
+                          v-for="language in doctor.languages"
+                          :key="language"
+                          class="inline-flex rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200"
+                        >
+                          {{ getLanguageLabel(language) }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-[18px] border border-slate-200 p-4">
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+                    >
+                      <MapPin class="h-4 w-4" />
+                    </div>
+
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                        {{ currentLang === 'kh' ? 'បន្ទប់ពិនិត្យ' : 'Room' }}
+                      </p>
+                      <p
+                        class="mt-1 text-sm font-semibold text-slate-900"
+                        :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                      >
+                        {{ localeDoctor.room }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div class="rounded-[18px] border border-slate-200 p-4">
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+                    >
+                      <Phone class="h-4 w-4" />
+                    </div>
+
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                        {{ currentLang === 'kh' ? 'ទូរស័ព្ទ' : 'Phone' }}
+                      </p>
+                      <p
+                        class="mt-1 text-sm font-semibold text-slate-900"
+                        :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                      >
+                        {{ doctor.telephone }}
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
+            </section>
+          </aside>
+        </section>
 
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <MapPin class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'បន្ទប់ពិនិត្យ' : 'Room' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-                    >
-                      {{ localeDoctor.room }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="rounded-[18px] border border-slate-200 p-4">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
-                  >
-                    <Clock3 class="h-4 w-4" />
-                  </div>
-
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                      {{ currentLang === 'kh' ? 'ម៉ោងប្រចាំការ' : 'Working Hours' }}
-                    </p>
-                    <p
-                      class="mt-1 text-sm font-semibold text-slate-900"
-                      :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-                    >
-                      {{ localeDoctor.workingHours }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section
-            v-if="relatedDoctors.length"
-            class="rounded-[28px] bg-white p-6 shadow-md ring-1 ring-slate-200"
-          >
-            <p
-              class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
-              :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
-            >
-              {{ currentLang === 'kh' ? 'វេជ្ជបណ្ឌិតពាក់ព័ន្ធ' : 'Related Doctors' }}
-            </p>
-
-            <div class="mt-4 space-y-4">
-              <RouterLink
-                v-for="item in relatedDoctors"
-                :key="item.id"
-                :to="`/doctors/${item.slug}`"
-                class="flex items-center gap-4 rounded-[18px] border border-slate-200 p-4 transition hover:border-[#674337]/30 hover:bg-slate-50"
+        <section>
+          <div class="rounded-[28px] bg-white p-6 shadow-md ring-1 ring-slate-200">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-11 w-11 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
               >
-                <img
-                  :src="item.image"
-                  :alt="getDoctorNameBySlug(item.slug)"
-                  class="h-16 w-16 rounded-2xl object-cover"
-                />
+                <Clock3 class="h-5 w-5" />
+              </div>
 
-                <div class="min-w-0">
-                  <h3
-                    class="truncate font-semibold text-slate-900"
-                    :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-                  >
-                    {{ getDoctorNameBySlug(item.slug) }}
-                  </h3>
-
-                  <p
-                    class="mt-1 text-sm text-slate-500"
-                    :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-                  >
-                    {{ getDoctorPositionBySlug(item.slug) }}
-                  </p>
-                </div>
-              </RouterLink>
+              <p
+                class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
+                :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
+              >
+                {{
+                  currentLang === 'kh'
+                    ? 'កាលវិភាគប្រចាំសប្ដាហ៍'
+                    : 'Doctor Weekly Schedule'
+                }}
+              </p>
             </div>
-          </section>
-        </aside>
-      </section>
+
+            <div class="mt-5 rounded-[20px] border border-slate-200 overflow-hidden">
+              <table class="w-full border-collapse">
+
+                <!-- HEADER -->
+                <thead class="bg-slate-100">
+                <tr>
+                  <th
+                    class="w-[120px] border-b border-r border-slate-200 px-[10px] py-[10px] text-left text-[14px] font-semibold text-slate-700"
+                  >
+                    {{ currentLang === 'kh' ? 'ម៉ោង' : 'Time' }}
+                  </th>
+
+                  <th
+                    v-for="day in scheduleDays"
+                    :key="day"
+                    class="border-b border-r border-slate-200 px-[10px] py-[10px] text-center text-[14px] font-semibold text-slate-700 last:border-r-0"
+                  >
+                    {{ getDayLabel(day) }}
+                  </th>
+                </tr>
+                </thead>
+
+                <!-- BODY -->
+                <tbody>
+                <tr v-for="slot in weeklySchedule" :key="slot.time">
+                  <td
+                    class="border-b border-r border-slate-200 px-[10px] py-[10px] text-[14px] font-semibold text-slate-800"
+                  >
+                    {{ slot.time }}
+                  </td>
+
+                  <td
+                    v-for="day in scheduleDays"
+                    :key="`${slot.time}-${day}`"
+                    class="border-b border-r border-slate-200 px-[8px] py-[10px] text-center last:border-r-0"
+                  >
+          <span
+            v-if="slot.availability[day]"
+            class="inline-flex rounded-full bg-emerald-100 px-2 py-[3px] text-[11px] font-semibold text-emerald-700"
+          >
+            {{ currentLang === 'kh' ? 'មានវេន' : 'Available' }}
+          </span>
+                  </td>
+                </tr>
+                </tbody>
+
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
     <div class="pointer-events-none fixed bottom-6 left-1/2 z-40 -translate-x-1/2">

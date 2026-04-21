@@ -9,25 +9,25 @@ import ServiceDetailPage from '@/pages/service/ServiceDetailPage.vue'
 // Specialties
 import SpecialtiesPage from '@/pages/specialty/SpecialtiesPage.vue'
 import SpecialtyDetailPage from '@/pages/specialty/SpecialtyDetailPage.vue'
+
 // Splash
 import SplashPage from '@/pages/splash/splashPage.vue'
 
 import DoctorPage from '@/pages/doctor/DoctorPage.vue'
 import DoctorDetailPage from '@/pages/doctor/DoctorPageDetail.vue'
 
-import AppointmentPage from '@/pages/appointment/AppointmentPage.vue'
-import AppointmentDetailPage from '@/pages/appointment/AppointmentPageDetail.vue'
+
 
 import EmergencyPage from '@/pages/emergency/EmergencyPage.vue'
 import EmergencyPageDetail from '@/pages/emergency/EmergencyPageDetail.vue'
 
 import LocationPage from '@/pages/location/LocationPage.vue'
-
 import ContactPage from '@/pages/contact/ContactPage.vue'
 
 import NewsPage from '@/pages/news/NewsPage.vue'
-
 import NewsDetailPage from '@/pages/news/NewsDetailPage.vue'
+
+import { useKioskSession } from '@/composables/useKioskSession'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -67,7 +67,7 @@ const router = createRouter({
       component: SpecialtyDetailPage,
     },
 
-    // Specialties
+    // Doctors
     {
       path: '/doctors',
       name: 'doctors',
@@ -79,17 +79,8 @@ const router = createRouter({
       component: DoctorDetailPage,
     },
 
-    // Specialties
-    {
-      path: '/appointments',
-      name: 'appointments',
-      component: AppointmentPage,
-    },
-    {
-      path: '/appointments/:slug',
-      name: 'appointment-detail',
-      component: AppointmentDetailPage,
-    },
+
+
     {
       path: '/emergency',
       name: 'emergency',
@@ -110,19 +101,27 @@ const router = createRouter({
       name: 'contact',
       component: ContactPage,
     },
-
     {
       path: '/news',
       name: 'news',
       component: NewsPage,
     },
-
     {
       path: '/news/:slug',
       name: 'news-detail',
       component: NewsDetailPage,
     },
   ],
+})
+
+const nonResumableRouteNames = new Set(['splash'])
+
+router.afterEach((to) => {
+  if (typeof to.name !== 'string') return
+  if (nonResumableRouteNames.has(to.name)) return
+
+  const kioskSession = useKioskSession()
+  kioskSession.saveLastRoute(to.fullPath)
 })
 
 export default router

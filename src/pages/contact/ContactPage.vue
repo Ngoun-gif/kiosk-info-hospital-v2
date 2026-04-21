@@ -120,15 +120,7 @@ onUnmounted(() => {
             <div class="relative overflow-hidden bg-gradient-to-br from-[#8b5e4c] via-[#674337] to-[#2b1a14] p-6 text-white">
               <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.10),transparent_30%)]" />
 
-              <div class="absolute inset-0 opacity-10">
-                <div class="grid h-full grid-cols-6">
-                  <div
-                    v-for="i in 48"
-                    :key="`contact-grid-${i}`"
-                    class="border border-white/20"
-                  />
-                </div>
-              </div>
+
 
               <div class="relative flex items-start justify-between gap-4">
                 <div class="max-w-xl">
