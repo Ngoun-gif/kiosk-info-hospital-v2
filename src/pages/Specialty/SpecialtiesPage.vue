@@ -1,16 +1,16 @@
 <!-- src/pages/specialty/SpecialtiesPage.vue -->
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { Search, ArrowRight, House, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 import SpecialtyHero from '@/components/modules/specialty/SpecialtyHero.vue'
-import { Search, ArrowRight, House } from 'lucide-vue-next'
 import { specialties } from '@/data/specialty/specialties'
 import { useI18n } from '@/composables/useI18n'
 
 const { t, currentLang } = useI18n()
 
 const search = ref('')
-const scrollContainer = ref<HTMLElement | null>(null)
+const sliderRef = ref<HTMLElement | null>(null)
 
 const isUserActive = ref(false)
 let activityTimer: number | null = null
@@ -128,14 +128,31 @@ const filteredSpecialties = computed(() => {
   })
 })
 
+function scrollSlider(direction: 'left' | 'right') {
+  if (!sliderRef.value) return
+
+  const container = sliderRef.value
+  const card = container.querySelector('a') as HTMLElement
+
+  if (!card) return
+
+  const gap = 24
+  const cardWidth = card.offsetWidth + gap
+
+  container.scrollBy({
+    left: direction === 'left' ? -cardWidth : cardWidth,
+    behavior: 'smooth',
+  })
+
+  triggerActivity()
+}
+
 onMounted(() => {
   const events = ['touchstart', 'click', 'mousemove', 'keydown']
 
   events.forEach((event) => {
     window.addEventListener(event, triggerActivity, { passive: true })
   })
-
-  scrollContainer.value?.addEventListener('scroll', triggerActivity, { passive: true })
 
   triggerActivity()
 })
@@ -147,8 +164,6 @@ onUnmounted(() => {
     window.removeEventListener(event, triggerActivity)
   })
 
-  scrollContainer.value?.removeEventListener('scroll', triggerActivity)
-
   if (activityTimer) {
     clearTimeout(activityTimer)
   }
@@ -157,19 +172,18 @@ onUnmounted(() => {
 
 <template>
   <section
-    class="relative flex h-full flex-col overflow-hidden"
+    class="relative flex h-full min-h-0 flex-col overflow-hidden"
     :class="currentLang === 'kh' ? 'font-khmer' : ''"
   >
     <div class="shrink-0 space-y-4">
       <SpecialtyHero />
     </div>
 
-    <div
-      ref="scrollContainer"
-      class="mt-4 min-h-0 flex-1 overflow-y-auto pb-28"
-    >
-      <section class="rounded-[28px] bg-white p-6 shadow-md ring-1 ring-slate-200">
-        <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div class="mt-4 min-h-0 flex-1 overflow-hidden">
+      <section
+        class="flex h-full min-h-0 flex-col rounded-[28px] bg-white p-6 shadow-md ring-1 ring-slate-200"
+      >
+        <div class="flex shrink-0 flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <p
               class="text-sm font-semibold uppercase tracking-[0.2em] text-[#674337]"
@@ -194,8 +208,8 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="mt-6">
-          <div class="relative max-w-md">
+        <div class="mt-6 shrink-0 flex items-center justify-between gap-4">
+          <div class="relative max-w-md flex-1">
             <Search class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
             <input
               v-model="search"
@@ -206,94 +220,129 @@ onUnmounted(() => {
               @input="triggerActivity"
             />
           </div>
+
+          <div
+            v-if="filteredSpecialties.length"
+            class="hidden shrink-0 items-center gap-3 md:flex"
+          >
+            <button
+              type="button"
+              class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-[#674337] hover:bg-[#674337] hover:text-white"
+              @click="scrollSlider('left')"
+            >
+              <ChevronLeft class="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-[#674337] hover:bg-[#674337] hover:text-white"
+              @click="scrollSlider('right')"
+            >
+              <ChevronRight class="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
-        <div
-          v-if="filteredSpecialties.length"
-          class="mt-8 grid grid-cols-1 gap-6 pb-4 md:grid-cols-2 xl:grid-cols-3"
-        >
-          <RouterLink
-            v-for="specialty in filteredSpecialties"
-            :key="specialty.id"
-            :to="`/specialties/${specialty.slug}`"
-            class="group overflow-hidden rounded-[24px] border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1"
+        <div v-if="filteredSpecialties.length" class="mt-8 min-h-0 flex-1 overflow-hidden">
+          <div
+            ref="sliderRef"
+            class="flex h-full gap-6 overflow-x-auto overflow-y-hidden scroll-smooth pb-4 pr-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            @scroll="triggerActivity"
           >
-            <div class="h-[8px] w-full bg-[#674337]" />
+            <RouterLink
+              v-for="specialty in filteredSpecialties"
+              :key="specialty.id"
+              :to="`/specialties/${specialty.slug}`"
+              class="group relative flex h-full min-h-0 w-[99.9%] min-w-[99.9%] flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1"
+            >
+              <div class="absolute bottom-0 left-0 z-20 h-[8px] w-full bg-[#674337]" />
 
-            <div class="relative h-52 overflow-hidden">
-              <img
-                :src="specialty.image"
-                :alt="getSpecialtyName(specialty)"
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              />
+              <div class="relative h-[46%] shrink-0 overflow-hidden">
+                <img
+                  :src="specialty.image"
+                  :alt="getSpecialtyName(specialty)"
+                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
 
-              <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
-              <div class="absolute left-4 top-4">
-                <span
-                  class="inline-flex rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#674337] shadow-sm"
-                >
-                  {{ t('specialtyBadge') }}
-                </span>
-              </div>
-            </div>
-
-            <div class="p-5">
-              <div class="flex items-start justify-between gap-4">
-                <h3
-                  class="text-lg font-bold text-slate-900 transition-colors duration-300 group-hover:text-[#674337]"
-                  :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-                >
-                  {{ getSpecialtyName(specialty) }}
-                </h3>
-
-                <div
-                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337] transition-all duration-300 group-hover:bg-[#674337] group-hover:text-white"
-                >
-                  <ArrowRight class="h-5 w-5" />
+                <div class="absolute left-5 top-5">
+                  <span
+                    class="inline-flex rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#674337] shadow-sm"
+                  >
+                    {{ t('specialtyBadge') }}
+                  </span>
                 </div>
               </div>
 
-              <p
-                class="mt-3 text-sm leading-6 text-slate-500"
-                :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
-              >
-                {{ getSpecialtyShort(specialty) }}
-              </p>
+              <div class="flex min-h-0 flex-1 flex-col p-6">
+                <div class="flex items-start justify-between gap-4">
+                  <h3
+                    class="text-2xl font-bold text-slate-900 transition-colors duration-300 group-hover:text-[#674337] md:text-3xl"
+                    :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                  >
+                    {{ getSpecialtyName(specialty) }}
+                  </h3>
 
-              <div class="mt-5 flex items-center justify-between">
-                <span class="text-sm font-semibold text-[#674337] transition-colors duration-300 group-hover:text-[#5a382d]">
-                  {{ t('specialtyViewDetails') }}
-                </span>
+                  <div
+                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337] transition-all duration-300 group-hover:bg-[#674337] group-hover:text-white"
+                  >
+                    <ArrowRight class="h-5 w-5" />
+                  </div>
+                </div>
 
-                <span
-                  class="text-xs uppercase tracking-[0.2em] text-slate-400"
-                  :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
+                <p
+                  class="mt-4 text-base leading-7 text-slate-500 md:text-lg"
+                  :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
                 >
-                  {{ t('specialtyTypeLabel') }}
-                </span>
+                  {{ getSpecialtyShort(specialty) }}
+                </p>
+
+                <div
+                  class="mt-6 line-clamp-5 text-sm leading-7 text-slate-500 md:text-base"
+                  :class="currentLang === 'kh' ? 'leading-relaxed' : ''"
+                >
+                  {{ getSpecialtyDescription(specialty) }}
+                </div>
+
+                <div class="mt-auto flex items-center justify-between pt-6">
+                  <span class="text-base font-semibold text-[#674337]">
+                    {{ t('specialtyViewDetails') }}
+                  </span>
+
+                  <span
+                    class="text-xs uppercase tracking-[0.2em] text-slate-400"
+                    :class="currentLang === 'kh' ? 'normal-case tracking-normal' : ''"
+                  >
+                    {{ t('specialtyTypeLabel') }}
+                  </span>
+                </div>
               </div>
-            </div>
-          </RouterLink>
+            </RouterLink>
+          </div>
         </div>
 
         <div
           v-else
-          class="mt-8 rounded-[24px] border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center"
+          class="mt-8 flex flex-1 items-center justify-center overflow-hidden"
         >
           <div
-            class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+            class="w-full rounded-[24px] border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center"
           >
-            <Search class="h-6 w-6" />
+            <div
+              class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#674337]/10 text-[#674337]"
+            >
+              <Search class="h-6 w-6" />
+            </div>
+
+            <h3 class="mt-4 text-lg font-bold text-slate-900">
+              {{ t('noSpecialtiesFound') }}
+            </h3>
+
+            <p class="mt-2 text-sm text-slate-500">
+              {{ t('noSpecialtiesFoundDescription') }}
+            </p>
           </div>
-
-          <h3 class="mt-4 text-lg font-bold text-slate-900">
-            {{ t('noSpecialtiesFound') }}
-          </h3>
-
-          <p class="mt-2 text-sm text-slate-500">
-            {{ t('noSpecialtiesFoundDescription') }}
-          </p>
         </div>
       </section>
     </div>
